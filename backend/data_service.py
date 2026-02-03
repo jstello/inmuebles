@@ -13,9 +13,9 @@ EXCEL_PATH = Path(__file__).parent.parent / "Sorteo inmuebles Secuencial Asignad
 PROPERTIES = ["SantaCruz", "Cartagena", "Miravalle"]
 
 PROPERTY_COLORS = {
-    "SantaCruz": "#FF6B6B",
-    "Cartagena": "#4ECDC4", 
-    "Miravalle": "#45B7D1"
+    "SantaCruz": "#ff7043",
+    "Cartagena": "#4db6ac", 
+    "Miravalle": "#4fc3f7"
 }
 
 
@@ -28,8 +28,11 @@ def load_reservations() -> pd.DataFrame:
         sheet_name="Secuencial fija"
     )
     
-    df["Llegada"] = pd.to_datetime(df["Llegada"], format="%d-%b-%Y")
-    df["Salida"] = pd.to_datetime(df["Salida"], format="%d-%b-%Y")
+    df["Llegada"] = pd.to_datetime(df["Llegada"], format="%d-%b-%Y", errors="coerce")
+    df["Salida"] = pd.to_datetime(df["Salida"], format="%d-%b-%Y", errors="coerce")
+    
+    # Drop rows with invalid dates
+    df.dropna(subset=["Llegada", "Salida"], inplace=True)
     
     # Rename columns to clean property names
     df.rename(columns={
