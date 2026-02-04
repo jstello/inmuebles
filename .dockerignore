@@ -1,0 +1,15 @@
+.git
+.gitignore
+*.md
+__pycache__
+*.pyc
+.env
+.venv
+node_modules
+frontend/node_modules
+.streamlit
+secrets.toml
+auth_config.yaml
+app.py
+hash_passwords.py
+requirements.txt
