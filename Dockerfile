@@ -12,9 +12,14 @@ RUN npm run build
 FROM python:3.11-slim
 WORKDIR /app
 
-# Install Python dependencies
-COPY backend/requirements.txt ./backend/
-RUN pip install --no-cache-dir -r backend/requirements.txt
+# Install uv for fast dependency management
+RUN pip install --no-cache-dir uv
+
+# Copy dependency configuration
+COPY pyproject.toml uv.lock ./
+
+# Install Python dependencies using uv
+RUN uv sync --no-install-project --frozen
 
 # Copy backend code
 COPY backend/ ./backend/

@@ -60,6 +60,7 @@ auth_config.yaml
 .env
 *.yaml
 *.toml
+!pyproject.toml
 !cloudbuild.yaml  # Keep Google Cloud config
 
 # Data (Comment out if you want to track your Excel "database")

@@ -8,6 +8,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from datetime import date
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from data_service import get_all_reservations, get_availability
 from gemini_service import get_chat_response

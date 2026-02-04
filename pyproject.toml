@@ -1,0 +1,35 @@
+[project]
+name = "inmuebles-backend"
+version = "0.1.0"
+description = "Property management system with FastAPI backend and Gemini AI integration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Juan Tello", email = "juan.tello@example.com"}
+]
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pandas",
+    "openpyxl",
+    "google-generativeai",
+    "python-multipart",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "isort",
+    "flake8",
+    "mypy",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# uv configuration
+# Default settings are used

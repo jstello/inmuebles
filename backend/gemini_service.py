@@ -6,8 +6,9 @@ import google.generativeai as genai
 from data_service import get_reservations_summary, get_availability
 from datetime import date
 
-# Configure Gemini
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+# Helper to get API key
+def get_api_key():
+    return os.environ.get("GEMINI_API_KEY", "")
 
 SYSTEM_PROMPT = """You are a helpful assistant for a property management system. 
 You help users find information about property availability and reservations.
@@ -31,14 +32,17 @@ Current date: {current_date}
 
 def init_gemini():
     """Initialize Gemini client."""
-    if GEMINI_API_KEY:
-        genai.configure(api_key=GEMINI_API_KEY)
+    api_key = get_api_key()
+    if api_key:
+        genai.configure(api_key=api_key)
 
 
 def get_chat_response(user_message: str) -> str:
     """Get a response from Gemini for the user's question about reservations."""
-    if not GEMINI_API_KEY:
+    api_key = get_api_key()
+    if not api_key:
         return "⚠️ Gemini API key not configured. Please set GEMINI_API_KEY environment variable."
+
     
     init_gemini()
     
@@ -51,10 +55,13 @@ def get_chat_response(user_message: str) -> str:
         reservations_context=reservations_context
     )
     
-    model = genai.GenerativeModel(
-        model_name="gemini-1.5-flash",
-        system_instruction=system_content
-    )
+    model = genai.GenerativeModel(model_name="gemini-2.5-flash")
     
-    response = model.generate_content(user_message)
+    # Start chat with system context as the first message
+    chat = model.start_chat(history=[
+        {"role": "user", "parts": [system_content]},
+        {"role": "model", "parts": ["Entendido. Estoy listo para ayudar con la gestión de inmuebles."]}
+    ])
+    
+    response = chat.send_message(user_message)
     return response.text
