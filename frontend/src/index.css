@@ -636,3 +636,41 @@ body {
 .loading-dots span:nth-child(3) {
   animation-delay: 0.4s;
 }
+
+/* Markdown in chat messages */
+.chat-message.ai p {
+  margin: 0 0 0.5em 0;
+}
+
+.chat-message.ai p:last-child {
+  margin-bottom: 0;
+}
+
+.chat-message.ai ul,
+.chat-message.ai ol {
+  margin: 0.5em 0;
+  padding-left: 1.5em;
+}
+
+.chat-message.ai li {
+  margin: 0.25em 0;
+}
+
+.chat-message.ai strong {
+  color: var(--accent-primary);
+}
+
+.chat-message.ai code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.chat-message.ai h1,
+.chat-message.ai h2,
+.chat-message.ai h3 {
+  margin: 0.5em 0 0.25em 0;
+  font-size: 1em;
+  font-weight: 600;
+}

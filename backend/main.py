@@ -32,8 +32,16 @@ app.add_middleware(
 )
 
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
 class ChatRequest(BaseModel):
     message: str
+    user_email: str | None = None
+    user_name: str | None = None
+    history: list[ChatMessage] = []
 
 
 class ChatResponse(BaseModel):
@@ -58,7 +66,15 @@ def check_availability(target_date: date = Query(default=None)):
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
     """Chat with Gemini AI about reservations."""
-    response = get_chat_response(request.message)
+    # Convert history to list of dicts for Gemini
+    history = [{"role": msg.role, "content": msg.content} for msg in request.history]
+    
+    response = get_chat_response(
+        request.message,
+        user_email=request.user_email,
+        user_name=request.user_name,
+        history=history
+    )
     return ChatResponse(response=response)
 
 

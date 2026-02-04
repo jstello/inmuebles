@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import ReactMarkdown from 'react-markdown'
 
 const ChatIcon = () => (
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -8,9 +10,10 @@ const ChatIcon = () => (
 )
 
 const ChatWidget = () => {
+    const { user } = useAuth()
     const [isOpen, setIsOpen] = useState(false)
     const [messages, setMessages] = useState([
-        { role: 'ai', content: '¡Hola! Pregúntame sobre la disponibilidad de las propiedades. Por ejemplo: "¿Quién tiene Cartagena la próxima semana?"' }
+        { role: 'ai', content: '¡Hola! Pregúntame sobre la disponibilidad de las propiedades. Por ejemplo: "¿Cuándo me toca a mí?" o "¿Quién tiene Cartagena la próxima semana?"' }
     ])
     const [input, setInput] = useState('')
     const [loading, setLoading] = useState(false)
@@ -20,13 +23,28 @@ const ChatWidget = () => {
 
         const userMessage = input.trim()
         setInput('')
+
+        // Build history from previous messages (skip initial greeting)
+        // Only include actual conversation turns, not the welcome message
+        const history = messages
+            .slice(1)  // Skip the initial AI greeting
+            .map(msg => ({
+                role: msg.role === 'ai' ? 'model' : 'user',
+                content: msg.content
+            }))
+
         setMessages((prev) => [...prev, { role: 'user', content: userMessage }])
         setLoading(true)
 
         const response = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: userMessage }),
+            body: JSON.stringify({
+                message: userMessage,
+                user_email: user?.email || null,
+                user_name: user?.displayName || null,
+                history: history  // Send previous conversation
+            }),
         })
 
         const data = await response.json()
@@ -53,7 +71,11 @@ const ChatWidget = () => {
                     <div className="chat-messages">
                         {messages.map((msg, i) => (
                             <div key={i} className={`chat-message ${msg.role}`}>
-                                {msg.content}
+                                {msg.role === 'ai' ? (
+                                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                                ) : (
+                                    msg.content
+                                )}
                             </div>
                         ))}
                         {loading && (
