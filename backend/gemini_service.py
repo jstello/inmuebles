@@ -3,8 +3,13 @@ Gemini AI service for natural language queries about reservations.
 """
 import os
 import google.generativeai as genai
-from data_service import get_reservations_summary, get_availability
 from datetime import date
+
+# Support both local dev and production imports
+try:
+    from data_service import get_reservations_summary, get_availability
+except ImportError:
+    from backend.data_service import get_reservations_summary, get_availability
 
 # Helper to get API key
 def get_api_key():

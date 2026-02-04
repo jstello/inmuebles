@@ -12,15 +12,20 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from data_service import get_all_reservations, get_availability
-from gemini_service import get_chat_response
+# Support both local dev (python main.py) and production (uvicorn backend.main:app)
+try:
+    from data_service import get_all_reservations, get_availability
+    from gemini_service import get_chat_response
+except ImportError:
+    from backend.data_service import get_all_reservations, get_availability
+    from backend.gemini_service import get_chat_response
 
 app = FastAPI(title="Inmuebles API", version="1.0.0")
 
-# CORS for local development
+# CORS for development and production
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=["*"],  # Will be served from same origin in production
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
