@@ -4,6 +4,7 @@ import PropertyCards from './components/PropertyCards'
 import Calendar from './components/Calendar'
 import ChatWidget from './components/ChatWidget'
 import AuthButton from './components/AuthButton'
+import { apiJson } from './api'
 
 function LoginScreen() {
     const { error } = useAuth()
@@ -36,6 +37,7 @@ function App() {
     const [availability, setAvailability] = useState(null)
     const [reservations, setReservations] = useState([])
     const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
 
     useEffect(() => {
         if (user) {
@@ -45,18 +47,22 @@ function App() {
 
     const fetchData = async () => {
         setLoading(true)
+        setError(null)
 
-        const [availRes, resvRes] = await Promise.all([
-            fetch(`/api/availability?target_date=${selectedDate}`),
-            fetch('/api/reservations')
-        ])
+        try {
+            const [availData, resvData] = await Promise.all([
+                apiJson(user, `/api/availability?target_date=${selectedDate}`),
+                apiJson(user, '/api/reservations')
+            ])
 
-        const availData = await availRes.json()
-        const resvData = await resvRes.json()
-
-        setAvailability(availData)
-        setReservations(resvData)
-        setLoading(false)
+            setAvailability(availData)
+            setReservations(resvData)
+        } catch (err) {
+            console.error('Error loading API data:', err)
+            setError('No pudimos cargar las reservaciones. Intenta cerrar sesión e ingresar de nuevo.')
+        } finally {
+            setLoading(false)
+        }
     }
 
     const formatDate = (dateStr) => {
@@ -110,6 +116,8 @@ function App() {
                 loading={loading}
                 formatDate={formatDate}
             />
+
+            {error && <div className="error-banner">{error}</div>}
 
             <Calendar
                 reservations={reservations}

@@ -161,9 +161,10 @@ gcloud run deploy inmuebles \
   --source . \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars "GEMINI_API_KEY=$(grep GEMINI_API_KEY backend/.env | cut -d'=' -f2)"
+  --set-secrets "GEMINI_API_KEY=gemini-api-key:latest"
 ```
 *   **Result:** Updates the API running on `inmuebles-XXXX.run.app` (which Firebase proxies to)
+*   **Security:** Cloud Run must be reachable by Firebase Hosting rewrites, but every `/api/*` route verifies a Firebase ID token before returning data.
 
 ### 3. Updating Family Mappings
 To add new family members, edit `backend/gemini_service.py`:

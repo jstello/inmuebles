@@ -14,8 +14,8 @@ dependencies = [
     "pandas",
     "openpyxl",
     "google-generativeai",
+    "firebase-admin",
     "python-multipart",
-    "python-dotenv",
 ]
 
 [project.optional-dependencies]

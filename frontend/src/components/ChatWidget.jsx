@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import ReactMarkdown from 'react-markdown'
+import { apiJson } from '../api'
 
 const ChatIcon = () => (
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -36,20 +37,26 @@ const ChatWidget = () => {
         setMessages((prev) => [...prev, { role: 'user', content: userMessage }])
         setLoading(true)
 
-        const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: userMessage,
-                user_email: user?.email || null,
-                user_name: user?.displayName || null,
-                history: history  // Send previous conversation
-            }),
-        })
+        try {
+            const data = await apiJson(user, '/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: userMessage,
+                    history: history  // Send previous conversation
+                }),
+            })
 
-        const data = await response.json()
-        setMessages((prev) => [...prev, { role: 'ai', content: data.response }])
-        setLoading(false)
+            setMessages((prev) => [...prev, { role: 'ai', content: data.response }])
+        } catch (err) {
+            console.error('Error sending chat message:', err)
+            setMessages((prev) => [
+                ...prev,
+                { role: 'ai', content: 'No pude enviar tu mensaje. Intenta cerrar sesión e ingresar de nuevo.' }
+            ])
+        } finally {
+            setLoading(false)
+        }
     }
 
     const handleKeyDown = (e) => {
