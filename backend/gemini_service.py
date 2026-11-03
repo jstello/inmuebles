@@ -164,7 +164,7 @@ def get_chat_response(
     )
 
     genai = get_genai()
-    model = genai.GenerativeModel(model_name="gemini-2.0-flash")
+    model = genai.GenerativeModel(model_name="gemini-3.8-flash")
 
     # Build chat history: system context + previous conversation
     chat_history = [
